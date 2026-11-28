@@ -14,7 +14,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -275,5 +277,97 @@ fun BrutalistBadge(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+    }
+}
+
+/**
+ * Sección reutilizable en el detalle de movimiento que muestra y permite editar el concepto/nota.
+ */
+@Composable
+fun EditableTransactionConceptSection(
+    transactionId: String,
+    currentNote: String,
+    fallbackLabel: String,
+    onSaveNote: (String) -> Unit
+) {
+    var isEditing by remember(transactionId) { mutableStateOf(false) }
+    var noteDraft by remember(transactionId, currentNote) { mutableStateOf(currentNote) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "CONCEPTO // NOTA",
+                style = BrexaTypography.labelSmall.copy(
+                    color = TextMuted,
+                    fontSize = 11.sp,
+                    letterSpacing = 0.5.sp
+                )
+            )
+            if (!isEditing) {
+                BrutalistBadge(
+                    text = "✎ EDITAR",
+                    backgroundColor = BackgroundBase,
+                    contentColor = AccentLime,
+                    borderColor = AccentLime,
+                    fontSize = 8.5.sp,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier.clickable {
+                        noteDraft = currentNote
+                        isEditing = true
+                    }
+                )
+            }
+        }
+
+        if (isEditing) {
+            BrutalistTextField(
+                value = noteDraft,
+                onValueChange = { noteDraft = it },
+                label = "",
+                placeholder = "Escribe un concepto o nota...",
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                BrutalistBadge(
+                    text = "✓ GUARDAR",
+                    backgroundColor = AccentLime,
+                    contentColor = Color.Black,
+                    borderColor = AccentLime,
+                    fontSize = 10.sp,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                    modifier = Modifier.clickable {
+                        onSaveNote(noteDraft)
+                        isEditing = false
+                    }
+                )
+                BrutalistBadge(
+                    text = "CANCELAR",
+                    backgroundColor = BackgroundBase,
+                    contentColor = TextSecondary,
+                    borderColor = BorderSolid,
+                    fontSize = 10.sp,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                    modifier = Modifier.clickable {
+                        noteDraft = currentNote
+                        isEditing = false
+                    }
+                )
+            }
+        } else {
+            Text(
+                text = if (currentNote.isNotEmpty()) currentNote else fallbackLabel,
+                style = BrexaTypography.bodyMedium.copy(
+                    color = TextPrimary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            )
+        }
     }
 }

@@ -31,6 +31,7 @@ import com.brexa.app.ui.components.BrutalistBadge
 import com.brexa.app.ui.components.BrutalistButton
 import com.brexa.app.ui.components.BrutalistCard
 import com.brexa.app.ui.components.BrutalistTextField
+import com.brexa.app.ui.components.EditableTransactionConceptSection
 import com.brexa.app.ui.theme.*
 import com.brexa.app.ui.util.CurrencyFormat
 import java.text.SimpleDateFormat
@@ -943,17 +944,21 @@ fun TransactionHistoryScreen(
                         }
                     }
 
-                    // Concepto / Nota completa
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(
-                            text = "CONCEPTO // NOTA",
-                            style = BrexaTypography.labelSmall.copy(color = TextMuted, fontSize = 10.sp, letterSpacing = 0.5.sp)
-                        )
-                        Text(
-                            text = if (tx.note.isNotEmpty()) tx.note else (cat?.name ?: "Sin descripción"),
-                            style = BrexaTypography.bodyMedium.copy(color = TextPrimary, fontWeight = FontWeight.SemiBold)
-                        )
-                    }
+                    // Concepto / Nota completa editable
+                    EditableTransactionConceptSection(
+                        transactionId = tx.id,
+                        currentNote = tx.note,
+                        fallbackLabel = cat?.name ?: "Sin descripción",
+                        onSaveNote = { newNote ->
+                            viewModel.updateTransactionNote(
+                                transactionId = tx.id,
+                                newNote = newNote,
+                                onSuccess = { updated ->
+                                    selectedTxDetail = updated
+                                }
+                            )
+                        }
+                    )
 
                     // Cuenta y Categoría
                     Row(

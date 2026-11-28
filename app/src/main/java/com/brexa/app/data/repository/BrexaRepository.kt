@@ -18,7 +18,7 @@ import java.util.UUID
 
 data class BackupPayload(
     val exportTimestamp: Long = System.currentTimeMillis(),
-    val appVersion: String = "1.3.3",
+    val appVersion: String = "1.3.4",
     val currencies: List<CurrencyEntity> = emptyList(),
     val accounts: List<AccountEntity> = emptyList(),
     val categories: List<CategoryEntity> = emptyList(),
@@ -365,6 +365,17 @@ class BrexaRepository(private val db: BrexaDatabase) {
         val updatedTx = tx.copy(
             destinationReceivedAmount = if (newIsIncrease) 1.0 else -1.0,
             note = updatedNote,
+            updatedAt = System.currentTimeMillis()
+        )
+        transactionDao.updateTransaction(updatedTx)
+        return Result.success(updatedTx)
+    }
+
+    suspend fun updateTransactionNote(transactionId: String, newNote: String): Result<TransactionEntity> {
+        val tx = transactionDao.getTransactionByIdSync(transactionId)
+            ?: return Result.failure(IllegalArgumentException("Movimiento no encontrado."))
+        val updatedTx = tx.copy(
+            note = newNote.trim(),
             updatedAt = System.currentTimeMillis()
         )
         transactionDao.updateTransaction(updatedTx)

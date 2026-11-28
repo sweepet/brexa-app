@@ -782,6 +782,21 @@ class BrexaViewModel(
         }
     }
 
+    fun updateTransactionNote(
+        transactionId: String,
+        newNote: String,
+        onSuccess: (TransactionEntity) -> Unit = {},
+        onError: (String) -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            val result = repository.updateTransactionNote(transactionId, newNote)
+            result.onSuccess { updatedTx ->
+                triggerAutoBackup()
+                onSuccess(updatedTx)
+            }.onFailure { onError(it.message ?: "Error al actualizar el concepto.") }
+        }
+    }
+
     fun toggleIncludeInTotal(accountId: String, currentVal: Boolean) {
         viewModelScope.launch {
             repository.toggleIncludeInTotal(accountId, !currentVal)
